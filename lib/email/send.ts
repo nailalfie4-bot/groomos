@@ -13,6 +13,17 @@ export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
+// Startup guard: if the key is missing when this server module first loads, say
+// so loudly (once per cold start) — otherwise every send silently no-ops and a
+// misconfiguration goes unnoticed until someone reports a missing email. Skipped
+// during `next build` (the key is a runtime secret, absent at build by design).
+if (!isEmailConfigured() && process.env.NEXT_PHASE !== "phase-production-build") {
+  console.warn(
+    "[email] RESEND_API_KEY is not set — all email sends will be skipped (no-op) " +
+      "until it is configured in the environment and the app is redeployed.",
+  );
+}
+
 export async function sendEmail(opts: {
   to: string;
   subject: string;

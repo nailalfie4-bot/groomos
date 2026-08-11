@@ -642,9 +642,17 @@ export async function createPublicBooking(input: PublicBookingInput): Promise<Cr
             : `A £${depositDue} deposit secures your slot.`
           : undefined,
     });
-    await sendEmail({ to: email, subject: msg.subject, html: msg.html });
+    const res = await sendEmail({ to: email, subject: msg.subject, html: msg.html });
+    if (!res.ok) {
+      console.error("[email] client booking confirmation not sent", {
+        businessId,
+        to: email,
+        skipped: res.skipped ?? false, // true = RESEND_API_KEY not configured
+        error: res.error,
+      });
+    }
   } catch (err) {
-    console.error("booking confirmation email failed:", err);
+    console.error("[email] client booking confirmation threw", { businessId, to: email, err });
   }
 
   // Alert the GROOMER too — best-effort. Resolve the account owner's email and
@@ -659,7 +667,9 @@ export async function createPublicBooking(input: PublicBookingInput): Promise<Cr
       .limit(1)
       .maybeSingle();
     const to = (owner as { email?: string } | null)?.email?.trim();
-    if (to) {
+    if (!to) {
+      console.error("[email] groomer notification skipped — no owner email on file", { businessId });
+    } else {
       const whenLabel = start.toLocaleString("en-GB", {
         weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC",
       });
@@ -682,10 +692,18 @@ export async function createPublicBooking(input: PublicBookingInput): Promise<Cr
         needsConfirming: !settings.autoConfirmBookings,
         manageUrl: `${SITE_URL}/appointments`,
       });
-      await sendEmail({ to, subject: msg.subject, html: msg.html });
+      const res = await sendEmail({ to, subject: msg.subject, html: msg.html });
+      if (!res.ok) {
+        console.error("[email] groomer booking notification not sent", {
+          businessId,
+          to,
+          skipped: res.skipped ?? false, // true = RESEND_API_KEY not configured
+          error: res.error,
+        });
+      }
     }
   } catch (err) {
-    console.error("groomer booking notification failed:", err);
+    console.error("[email] groomer booking notification threw", { businessId, err });
   }
 
   return {
