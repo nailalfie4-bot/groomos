@@ -30,7 +30,7 @@ const caveat = Caveat({
   weight: ["500", "600", "700"],
 });
 
-const SITE_URL = "https://groomos.vercel.app";
+const SITE_URL = "https://groomos.co.uk";
 const OG_TITLE = "Stop no-shows costing you — booking + deposits for UK dog groomers";
 const OG_DESCRIPTION =
   "One no-show costs you £45. GroomOS costs £29. Give clients an online booking page with upfront card deposits and automatic reminders — so no-shows either don't happen, or don't cost you.";

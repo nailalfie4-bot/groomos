@@ -26,7 +26,6 @@ import { Badge } from "@/components/ui/badge";
  * as styled <Link>s straight into the existing /signup flow.
  */
 
-const SITE_URL = "https://groomos.vercel.app";
 const OG_TITLE = "60 days of GroomOS, free — Pet Industry Awards 2026";
 const OG_DESCRIPTION =
   "GroomOS is the official UK Pet Tech Partner of the Pet Industry Awards 2026. Grooming category entrants get 60 days free — no card required.";
@@ -38,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "GroomOS",
-    url: `${SITE_URL}/awards`,
+    url: "/awards",
     title: OG_TITLE,
     description: OG_DESCRIPTION,
   },

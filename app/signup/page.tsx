@@ -31,13 +31,30 @@ export default function SignupPage() {
     }
     setLoading(true);
     const supabase = createSupabaseBrowserClient();
+    // Carry a signup referrer (e.g. /signup?ref=awards from the Pet Industry
+    // Awards page) through as user metadata. The DB trigger (migration 0026)
+    // stores it on the business and grants an 'awards' entrant a 60-day trial.
+    // Sanitised to a short slug so only a clean tag is ever persisted.
+    const signupRef = (() => {
+      try {
+        const raw = new URLSearchParams(window.location.search).get("ref") ?? "";
+        return raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32);
+      } catch {
+        return "";
+      }
+    })();
     // The business name rides along as user metadata; a DB trigger turns it
     // into a businesses row + a linked users row (see migration 0002).
     try {
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { business_name: businessName.trim() } },
+        options: {
+          data: {
+            business_name: businessName.trim(),
+            ...(signupRef ? { signup_ref: signupRef } : {}),
+          },
+        },
       });
       if (signUpError) {
         setError(friendlyAuthError(signUpError, "signup"));
